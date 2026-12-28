@@ -3,14 +3,18 @@
 <title>Dashboard JTM</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14232E"><script src="config.js"></script><script src="api.js"></script></head><body data-periode>
 <header><div><h1>Dashboard JTM</h1><div class="m" id="st">Memuat…</div></div><button id="rf">Muat ulang data</button></header>
 <main>
+<section class="wide"><h2>Analisis gangguan</h2><p class="m" id="g-s">Memuat…</p><div class="filters"><label>Dari<input type="date" id="g-a"></label><label>Sampai<input type="date" id="g-b"></label><label>ULP<select id="f-ulp"></select></label><label>Penyulang<select id="f-pyl"></select></label><label>Keypoint<select id="f-rec"></select></label><label>Relay<select id="f-relay"></select></label><label>Penyebab<select id="f-sebab"></select></label><label>Cari<input type="search" id="g-q"></label><button id="g-r">Reset filter</button></div></section>
+<div class="kpis wide" id="g-k"></div>
+<section class="wide"><h2>Tren gangguan</h2><div class="trend" id="g-t"></div></section><section><h2>Gangguan per penyulang</h2><div id="b-pyl"></div></section><section><h2>Penyebab</h2><div id="b-sebab"></div></section><section><h2>Keypoint</h2><div id="b-rec"></div></section><section><h2>Relay</h2><div id="b-relay"></div></section>
+<section class="wide"><h2>Gangguan berulang per penyulang</h2><div class="scroll"><table id="g-u"></table></div></section>
+<section class="wide"><h2>Detail kejadian (maksimal 500 terbaru)</h2><div class="scroll"><table id="g-e"></table></div></section>
+<section class="wide nosc"><h2>Upload logsheet rekap gangguan</h2><p class="m">File .xlsx atau .csv. Diperiksa dulu; data lama tidak ditimpa.</p><input type="file" id="u-f" accept=".xlsx,.xls,.csv"><p id="u-s"></p><button id="u-ok" hidden>Tambahkan ke REKAP</button></section>
 <div class="kpis wide" id="kp"></div>
 <section class="banner wide" id="bn"></section>
 <section><h2>Capaian Mandorline per ULP <span class="pl"></span></h2><div id="bm"></div></section>
 <section><h2>Capaian Yantek per ULP <span class="pl"></span></h2><div id="by"></div></section>
-<section><h2>Gangguan <span class="pl"></span></h2><div id="gd"></div></section>
 <section class="wide"><h2>Tren bulanan</h2><p class="m">Menampilkan semua bulan pada tahun yang dipilih (atau semua tahun). Bulan terpilih ditebalkan.</p><table id="tr"></table></section>
 <section><h2>Capaian per Mandorline (kumulatif)</h2><p class="m">Dari tab LM MANDORLINE, tidak mengikuti filter periode.</p><div id="bp"></div></section>
-<section><h2>Hari tanpa gangguan</h2><div id="hk"></div></section>
 <section class="wide"><h2>Section paling berisiko (kondisi saat ini)</h2><table id="rk"></table></section>
 <section class="wide"><h2>Teks laporan WhatsApp</h2><textarea id="wa" readonly></textarea><p><button id="cp">Salin teks</button></p></section>
 </main>
@@ -34,18 +38,15 @@ function render(d){
  $('st').textContent='Diperbarui '+d.updated+' | Periode: '+L;
  document.querySelectorAll('.pl').forEach(e=>e.textContent='- '+L);
  const S=k=>ulp.reduce((s,x)=>s+x[k],0),T=(i,l,v,u,fg,bg)=>`<div class="tile"><div class="ico" style="background:${bg};color:${fg}">${ic(i)}</div><div><small>${l}</small><b>${v}<span>${u}</span></b></div></div>`;
- $('kp').innerHTML=T('chart','Capaian Mandorline',pct(S('rM'),S('tM')),'%','#6A55D8','#E6E1FA')+T('users','Capaian Yantek',pct(S('rY'),S('tY')),'%','#D6336C','#FBE0EA')+T('shield','Gangguan periode ini',G.total?A.g.c:'-','','#D9822B','#FCEBD3')+T('bolt','Hari tanpa gangguan',G.hari==null?'-':G.hari,'','#0B6E73','#D3EEEC');
+ $('kp').innerHTML=T('chart','Capaian Mandorline',pct(S('rM'),S('tM')),'%','#6A55D8','#E6E1FA')+T('users','Capaian Yantek',pct(S('rY'),S('tY')),'%','#D6336C','#FBE0EA');
  $('bm').innerHTML=bars(ulp,'tM','rM');$('by').innerHTML=bars(ulp,'tY','rY');
- $('gd').innerHTML=G.total?`<p><b>${A.g.c}</b> gangguan, total padam <b>${r2(A.g.m)}</b> menit</p><table><tr><th>Penyebab</th><th></th></tr>${topn(A.g.cs)}<tr><th>ULP</th><th></th></tr>${topn(A.g.ul)}<tr><th>Penyulang terbanyak</th><th></th></tr>${topn(A.g.fd)}</table>`:'<p class="m">Belum ada data. Isi tab GANGGUAN di spreadsheet.</p>';
- $('hk').innerHTML=G.total?`<div class="sign"><b>${G.hari}</b>hari sejak gangguan terakhir</div>`:'<p class="m">Belum ada data gangguan.</p>';
  const ks=[...new Set(Object.keys(d.bln).concat(Object.keys(d.eks||{})))].filter(k=>!p.y||k.slice(0,4)===p.y).sort(),sv=(b,i)=>Object.values(b.u).reduce((s,v)=>s+v[i],0);
- $('tr').innerHTML='<tr><th>Bulan</th><th>Gangguan</th><th>Menit padam</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Mandorline</th><th>Yantek</th></tr>'+(ks.map(k=>{const b=d.bln[k]||{u:{},g:{c:0,m:0}},e=(d.eks||{})[k]||[0,0],nm=BLN[+k.slice(5)]+' '+k.slice(0,4),h=k.slice(5)===p.m;
-  return '<tr><td>'+(h?'<b>'+nm+'</b>':nm)+`</td><td>${b.g.c}</td><td>${r2(b.g.m)}</td><td>${e[0]}</td><td>${e[1]}</td><td>${pct(sv(b,1),sv(b,0))}%</td><td>${pct(sv(b,3),sv(b,2))}%</td></tr>`}).join('')||'<tr><td class="m">Belum ada data.</td></tr>');
+ $('tr').innerHTML='<tr><th>Bulan</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Mandorline</th><th>Yantek</th></tr>'+(ks.map(k=>{const b=d.bln[k]||{u:{},g:{c:0,m:0}},e=(d.eks||{})[k]||[0,0],nm=BLN[+k.slice(5)]+' '+k.slice(0,4),h=k.slice(5)===p.m;
+  return '<tr><td>'+(h?'<b>'+nm+'</b>':nm)+`</td><td>${e[0]}</td><td>${e[1]}</td><td>${pct(sv(b,1),sv(b,0))}%</td><td>${pct(sv(b,3),sv(b,2))}%</td></tr>`}).join('')||'<tr><td class="m">Belum ada data.</td></tr>');
  $('bp').innerHTML=bars(d.mdl,'t','r');
  $('rk').innerHTML='<tr><th>Skor</th><th>ULP</th><th>Penyulang</th><th>Section</th><th>Hari sejak ROW</th><th>Hari sejak Tier I</th></tr>'+d.risk.map(x=>`<tr><td><b>${x.sk}</b></td><td>${esc(x.u)}</td><td>${esc(x.p)}</td><td>${esc(x.s)}</td><td>${x.row}</td><td>${x.t1}</td></tr>`).join('');
  const W=['*Capaian Inspeksi - '+L+'*',''];
  ulp.forEach(x=>W.push(`> ${x.n}: Mandorline ${x.rM}/${x.tM} kms (${pct(x.rM,x.tM)}%), Yantek ${x.rY}/${x.tY} kms (${pct(x.rY,x.tY)}%)`));
- if(G.total)W.push('',`Gangguan: ${A.g.c} kali. Hari tanpa gangguan: ${G.hari}`);
  $('wa').value=W.join('\n');
 }
 async function load(f){try{await swr('all',render,f)}catch(e){$('st').textContent=e.message||'Gagal terhubung. Periksa URL API dan deploy ulang Apps Script.'}}
@@ -54,4 +55,4 @@ $('cp').onclick=()=>navigator.clipboard.writeText($('wa').value).then(()=>{$('cp
 PER.cb.push(()=>render());load();
 swr('korelasi',k=>{const n=k.alerts.length,m=k.alerts.filter(a=>a.l==='merah').length;
  $('bn').innerHTML=`<div><small>PERINGATAN OTOMATIS</small><h3>${n?n+' hal perlu perhatian ('+m+' penting)':'Tidak ada peringatan saat ini'}</h3><p>${n?esc(k.alerts[0].t):'Semua indikator dalam batas aman.'}</p></div><a class="btn" href="korelasi.html">Lihat peringatan</a>`}).catch(()=>{});
-</script></body></html>
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="gangguan.js"></script></body></html>

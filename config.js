@@ -1,4 +1,4 @@
-const API_REAL='https://script.google.com/macros/s/AKfycbw3O8v93EuCVLPzRDVEtjxzv5l-1J0JnjlzpFCM9WQ5cCRwX3QSYy3HlkiMC1JWIPnskg/exec';
+const API_REAL='https://script.google.com/macros/s/AKfycbwns21FQGOis0yBy8QGMzFTLoP0k-CwX_FsKBlm44sNkdLQmI0uAqJL4j4ZJZBQntpnYA/exec';
 const TOKEN_REAL='GNabZnnVcUQ9s6s3';
 // MODE DEMO (opsional): isi dua baris ini dengan alamat /exec dan token lihat dari spreadsheet demo yang TERPISAH (lihat PETUNJUK_DEMO.md).
 // Kosongkan kalau tidak dipakai. Jika terisi, muncul tombol "Mode" di bagian atas setiap halaman.

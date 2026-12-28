@@ -26,7 +26,7 @@ const BLN=['Semua bulan','Januari','Februari','Maret','April','Mei','Juni','Juli
 const PER={cb:[],get(){const n=new Date(),y=localStorage.getItem('per_y'),m=localStorage.getItem('per_m');return{y:y===null?String(n.getFullYear()):y,m:m===null?String(n.getMonth()+1).padStart(2,'0'):m}}};
 const periode=()=>PER.get();
 const plabel=()=>{const p=PER.get();return p.y?(p.m?BLN[+p.m]+' '+p.y:'Tahun '+p.y):(p.m?BLN[+p.m]+' (semua tahun)':'Semua periode')};
-const PAGES=[['index.html','grid','Dashboard'],['petugas.html','cal','Jadwal Yantek'],['lapor.html','cam','Lapor Kerja'],['riwayat.html','clock','Riwayat'],['temuan.html','list','Temuan'],['peta.html','pin','Peta'],['korelasi.html','chart','Korelasi'],['vendor.html','users','Pelaksana ROW'],['peralatan.html','shield','Kerusakan Peralatan'],['pemeliharaan.html','list','Pemeliharaan WO']];
+const PAGES=[['index.html','grid','Dashboard'],['lapor.html','cam','Lapor Kerja'],['riwayat.html','clock','Riwayat'],['temuan.html','list','Temuan'],['korelasi.html','chart','Korelasi'],['vendor.html','users','Pelaksana ROW']];
 const SHOW=typeof MENU!=='undefined'?PAGES.filter(p=>MENU.includes(p[0])):PAGES;
 addEventListener('DOMContentLoaded',()=>{
  const h=document.querySelector('header'),m=document.querySelector('main');if(!h||!m)return;
