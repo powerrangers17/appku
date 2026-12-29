@@ -7,9 +7,10 @@
 <main>
 <p class="m wide" id="cat"></p>
 <section class="wide"><h2>Peringatan otomatis</h2><div id="al"></div><p class="m">Halaman ini memakai jendela waktu bergulir (30, 60, dan 90 hari terakhir), sehingga tidak mengikuti filter periode.</p></section>
+<section class="wide"><h2>Gangguan dan eksekusi per semester</h2><div style="overflow-x:auto"><table id="sm"></table></div></section>
 <section class="wide"><h2>Gangguan sebelum dan sesudah ROW terakhir</h2><div id="bs"></div></section>
 <section><h2>Penyulang berkegiatan tinggi vs rendah</h2><div id="kl"></div></section>
-<section class="wide"><h2>Kegiatan dan gangguan per penyulang (90 hari terakhir)</h2><div style="overflow-x:auto"><table id="py"></table></div></section>
+<section class="wide"><h2>Kegiatan dan gangguan per penyulang</h2><div style="overflow-x:auto"><table id="py"></table></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -17,17 +18,21 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const rows=(a,f)=>a.map(x=>'<tr>'+f(x).map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
 const nm=s=>String(s||'').toUpperCase().replace(/^P[_ .]+/,'').replace(/[^A-Z0-9]/g,'');
 const trip=r=>!/^(PICK_UP|MENGIRIM|MLS|UFR|UVLS|CAPTIVE|COUPLE|INCOMING|TRANSMISI|DILEPAS|DIMASUKKAN)/i.test(r.relay||'')&&!/^(PEMBANGKIT|TRANSMISI)/.test(r.sebab||'');
-let K=null,R=null;
+let K=null,R=null,E=null;
 function gabung(){
  if(!K)return;if(!R||!R.length)return tampil(K);
  const U=[...new Map(R.filter(trip).map(r=>[r.tgl+r.jam+r.pyl,r])).values()];if(!U.length)return tampil(K);
- const akhir=U.map(r=>r.tgl).sort().pop(),mundur=n=>new Date(Date.parse(akhir)-n*864e5).toISOString().slice(0,10),a=mundur(90),b=mundur(180),G={};
- U.forEach(r=>{const o=G[nm(r.pyl)]=G[nm(r.pyl)]||{gg:0,pv:0,pohon:0};if(r.tgl>a){o.gg++;if(/POHON|DAHAN|RANTING/i.test(r.sebab))o.pohon++}else if(r.tgl>b)o.pv++});
+ const sem=t=>t.slice(0,4)+'-'+(+t.slice(5,7)>6?2:1),label=k=>'Semester '+k.slice(5)+' '+k.slice(0,4),akhir=U.map(r=>r.tgl).sort().pop(),ini=sem(akhir),lalu=ini.endsWith('2')?ini.slice(0,5)+'1':(ini.slice(0,4)-1)+'-2',G={},S={};
+ const baru=k=>S[k]=S[k]||{gg:0,ph:0,bln:new Set(),ep:0,el:0};
+ U.forEach(r=>{const k=sem(r.tgl),t=baru(k),pohon=/POHON|DAHAN|RANTING/i.test(r.sebab);t.gg++;t.bln.add(r.tgl.slice(0,7));if(pohon)t.ph++;
+  const o=G[nm(r.pyl)]=G[nm(r.pyl)]||{gg:0,pv:0,pohon:0};if(k===ini){o.gg++;if(pohon)o.pohon++}else if(k===lalu)o.pv++});
+ Object.entries(E||{}).forEach(([m,v])=>{if(!/^\d{4}-\d\d/.test(m))return;const t=baru(sem(m));t.ep+=v[0];t.el+=v[1]});
+ $('sm').innerHTML='<tr><th>Semester</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Gangguan</th><th>Bulan berisi data gangguan</th><th>Gangguan per bulan</th><th>Karena pohon</th></tr>'+rows(Object.keys(S).sort().reverse(),k=>{const t=S[k],n=t.bln.size;return[label(k),E?t.ep:'-',E?t.el:'-',n?t.gg:'-',n,n?Math.round(t.gg/n):'-',n?t.ph:'-']});
  const peny=K.peny.map(x=>({...x,...(G[nm(x.p)]||{gg:0,pv:0,pohon:0}),ada:!!G[nm(x.p)]})).sort((x,y)=>y.gg-x.gg),thr=K.kel.thr;
  const kel=f=>{const l=peny.filter(f),gg=l.reduce((s,x)=>s+x.gg,0);return{n:l.length,gg,rata:l.length?Math.round(gg/l.length*10)/10:0,pohon:l.reduce((s,x)=>s+x.pohon,0)}};
  tampil({...K,ada:true,total:U.length,peny,kel:{thr,tinggi:kel(x=>x.row+x.lain>thr),rendah:kel(x=>x.row+x.lain<=thr)},alerts:K.alerts.filter(x=>!/GANGGUAN masih kosong/i.test(x.t))});
  $('st').textContent=`Gangguan dari sheet REKAP sampai ${akhir}. ${peny.filter(x=>x.ada).length} dari ${peny.length} penyulang cocok namanya.`;
- $('cat').textContent=`Kolom gangguan menghitung 90 hari sampai ${akhir}, sedangkan kolom eksekusi menghitung 90 hari sampai hari ini. Karena rentangnya berbeda, angka ini belum membuktikan pengaruh ROW terhadap gangguan.`;
+ $('cat').textContent=`Gangguan per penyulang dihitung untuk ${label(ini)} (data sampai ${akhir}), dibandingkan dengan ${label(lalu)}. Eksekusi per penyulang masih 90 hari terakhir. Untuk periode yang sama, lihat tabel per semester.`;
 }
 function tampil(d){
  $('st').textContent=d.ada?d.total+' data gangguan tercatat':'Tab GANGGUAN masih kosong';
@@ -38,8 +43,8 @@ function tampil(d){
   $('bs').innerHTML=`<p>Dari ${r.n} penyulang, jumlah gangguan per 30 hari: sebelum <b>${r.sb}</b>, sesudah <b>${r.sd}</b>${dl===null?'':dl>=0?` (turun ${dl}%)`:` (naik ${-dl}%)`}.</p><p class="m">Ini korelasi, bukan bukti sebab-akibat. Cuaca dan penyebab lain ikut berpengaruh, jadi nilai semakin berarti bila data makin panjang.</p><div style="overflow-x:auto"><table><tr><th>Penyulang</th><th>ULP</th><th>ROW terakhir</th><th>Gangguan 60 hari sebelum</th><th>Gangguan sesudah</th><th>Per 30 hari (sebelum)</th><th>Per 30 hari (sesudah)</th></tr>${rows(d.ba,x=>[esc(x.p),esc(x.u),x.tgl,x.sb,x.sd,x.rs,x.ra])}</table></div>`}
  const k=d.kel,g=(n,x)=>`<tr><td>${n}</td><td>${x.n}</td><td>${x.gg}</td><td><b>${x.rata}</b></td><td>${x.pohon}</td></tr>`;
  $('kl').innerHTML=`<table><tr><th>Kelompok</th><th>Penyulang</th><th>Gangguan</th><th>Rata-rata</th><th>Karena pohon</th></tr>${g('Eksekusi lebih dari '+k.thr+' titik',k.tinggi)}${g('Eksekusi '+k.thr+' titik atau kurang',k.rendah)}</table><p class="m">Dibagi di nilai tengah jumlah eksekusi temuan 90 hari terakhir.</p>`;
- $('py').innerHTML='<tr><th>Penyulang</th><th>ULP</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Hari inspeksi</th><th>Gangguan</th><th>Gangguan 90 hari sebelumnya</th><th>Karena pohon</th></tr>'+rows(d.peny,x=>[esc(x.p),esc(x.u),x.row,x.lain,x.insp,'<b>'+x.gg+'</b>',x.pv,x.pohon]);
+ $('py').innerHTML='<tr><th>Penyulang</th><th>ULP</th><th>Eksekusi pohon (90 hari)</th><th>Eksekusi lain (90 hari)</th><th>Hari inspeksi</th><th>Gangguan</th><th>Gangguan semester sebelumnya</th><th>Karena pohon</th></tr>'+rows(d.peny,x=>[esc(x.p),esc(x.u),x.row,x.lain,x.insp,'<b>'+x.gg+'</b>',x.pv,x.pohon]);
 }
-async function load(f){try{await Promise.all([swr('korelasi',d=>{K=d;gabung()},f),swr('rekap',d=>{R=d.rows;gabung()},f).catch(()=>{})])}catch(e){$('st').textContent=e.message||'Gagal terhubung. Periksa URL API dan deploy ulang Apps Script.'}}
+async function load(f){try{await Promise.all([swr('korelasi',d=>{K=d;gabung()},f),swr('rekap',d=>{R=d.rows;gabung()},f).catch(()=>{}),swr('all',d=>{E=d.eks;gabung()},f).catch(()=>{})])}catch(e){$('st').textContent=e.message||'Gagal terhubung. Periksa URL API dan deploy ulang Apps Script.'}}
 $('rf').onclick=()=>load(true);load();
 </script></body></html>
