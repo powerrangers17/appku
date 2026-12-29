@@ -11,3 +11,10 @@ addEventListener('click',e=>{const t=e.target.closest('[data-pop]');if(!t)return
   const nav=document.createElement('div');nav.className='geser';[['Sebelumnya',-1],['Berikutnya',1]].forEach(([x,s])=>{const k=document.createElement('button');k.textContent=x;k.className='ghost';k.onclick=()=>isi(i+s);nav.appendChild(k)});d.appendChild(nav);
   d.onkeydown=x=>{if(x.key==='ArrowLeft')isi(i-1);if(x.key==='ArrowRight')isi(i+1)}}
  d.onclose=()=>d.remove();d.onclick=x=>{if(x.target===d)d.close()};document.body.appendChild(d);d.showModal()})})();
+
+// Tombol tema gelap/terang dan riak saat ditekan (semua menu)
+(()=>{const h=document.documentElement,b=document.createElement('button'),nama=()=>b.textContent=h.dataset.theme==='dark'?'Mode terang':'Mode gelap';
+b.className='tema ghost';nama();b.onclick=()=>{h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';localStorage.setItem('tema',h.dataset.theme);nama()};
+document.querySelector('.top img:last-child').before(b);
+addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||e.target.closest('input,select,textarea,#map,dialog'))return;
+ if(!e.target.closest('button,a,.tile,section,header'))return;const r=document.createElement('i');r.className='riak';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),600)})})();

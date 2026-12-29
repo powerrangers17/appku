@@ -1,5 +1,6 @@
 if(typeof HOME!=='undefined'&&HOME!=='index.html'&&/(^|\/)(index\.html)?$/.test(location.pathname))location.replace(HOME);
 // Pembaca data bersama: tampilkan data tersimpan di browser seketika, lalu perbarui dari server.
+try{document.documentElement.dataset.theme=localStorage.getItem('tema')||'light'}catch(e){}
 const tokn=()=>(typeof TOKEN_LIHAT!=='undefined'&&TOKEN_LIHAT)||localStorage.getItem('tok')||(t=>{if(t)localStorage.setItem('tok',t);return t})(prompt('Masukkan token akses'));
 const tokAdm=()=>localStorage.getItem('tok_admin')||(t=>{if(t)localStorage.setItem('tok_admin',t);return t})(prompt('Masukkan token ADMIN untuk menyimpan data'));
 const CK=a=>'c_'+(typeof DEMO!=='undefined'&&DEMO?'d_':'')+a;
