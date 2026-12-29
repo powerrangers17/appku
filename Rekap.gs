@@ -18,12 +18,13 @@ function baca_(){const ss=SpreadsheetApp.openById(REKAP_ID),sh=ss.getSheetByName
   const v=sh.getDataRange().getDisplayValues(),p=peta_(v);if(!p)throw new Error('Judul kolom Tanggal dan Penyulang tidak ditemukan di REKAP');
   return{sh,v,p}}
 function obj_(row,m){const o={};for(const f in m)o[f]=teks_(row[m[f]],f);return o}
-function rekapGet_(){const b=baca_();return json_({kolom:Object.keys(b.p.m),rows:b.v.slice(b.p.i+1).map(r=>obj_(r,b.p.m)).filter(o=>/^\d{4}-/.test(o.tgl)&&o.pyl&&!/^(dimasukkan|dilepas)$/i.test(o.relay||''))})}
+function rekapGet_(){const b=baca_();return json_({tl:tlBaca_(),kolom:Object.keys(b.p.m),rows:b.v.slice(b.p.i+1).map(r=>obj_(r,b.p.m)).filter(o=>/^\d{4}-/.test(o.tgl)&&o.pyl&&!/^(dimasukkan|dilepas)$/i.test(o.relay||''))})}
 // Sama = tanggal + penyulang sama, dan jam/recloser/section tidak bertentangan (kosong dianggap cocok).
 function cocok_(a,b){return a.tgl===b.tgl&&norm_(a.pyl)===norm_(b.pyl)&&['jam','rec','sec','relay','open','close'].every(f=>!a[f]||!b[f]||norm_(a[f])===norm_(b[f]))}
 function rekapUpload_(body){
   const token=PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN');
   if(!token||body.token!==token)return json_({error:'Token admin salah atau belum diatur'});
+  if(body.tl)return tlSimpan_(body.tl);
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try{const p=peta_(body.data);if(!p)return json_({error:'Logsheet harus punya kolom Tanggal dan Penyulang'});
     const b=baca_(),m=b.p.m,lama=b.v.slice(b.p.i+1).map((r,k)=>({n:b.p.i+2+k,o:obj_(r,m)}));
@@ -39,3 +40,14 @@ function rekapUpload_(body){
     return json_({baru,isi,sama,ragu,disimpan:!!body.simpan,kolom:Object.keys(p.m).filter(f=>f in m)})
   }finally{lock.releaseLock()}}
 function json_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
+
+// Catatan tindak lanjut disimpan di tab TINDAK_LANJUT (dibuat otomatis), satu baris per penyulang.
+function tlBaca_(){const sh=SpreadsheetApp.openById(REKAP_ID).getSheetByName('TINDAK_LANJUT'),o={};
+  if(sh)sh.getDataRange().getDisplayValues().slice(1).forEach(r=>o[r[0]]={status:r[1],pic:r[2],target:r[3],uraian:r[4]});return o}
+function tlSimpan_(t){const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{const ss=SpreadsheetApp.openById(REKAP_ID);let sh=ss.getSheetByName('TINDAK_LANJUT');
+    if(!sh){sh=ss.insertSheet('TINDAK_LANJUT');sh.appendRow(['Penyulang','Status','Penanggung jawab','Target','Uraian','Diperbarui'])}
+    const row=[t.pyl,t.status,t.pic,t.target,t.uraian].map(v=>/^[=+\-@]/.test(v)?"'"+v:String(v||''));row.push(new Date());
+    const i=sh.getDataRange().getDisplayValues().findIndex((r,k)=>k&&r[0]===t.pyl);
+    if(i<0)sh.appendRow(row);else sh.getRange(i+1,1,1,row.length).setValues([row]);return json_({ok:true})}
+  finally{lock.releaseLock()}}

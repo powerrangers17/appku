@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Riwayat pekerjaan</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14232E"><script src="config.js"></script><script src="api.js"></script></head><body data-periode>
+<title>Riwayat pekerjaan</title><link rel="stylesheet" href="style.css"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00A2E0"><script src="config.js"></script><script src="api.js"></script></head><body data-periode>
 <header><div><h1>Riwayat pekerjaan dan evidence</h1><div class="m" id="st">Memuat…</div></div><button id="rf">Muat ulang</button></header>
 <main>
 <section class="wide"><div class="f"><div><label for="d1">Dari tanggal</label><input type="date" id="d1"></div><div><label for="d2">Sampai tanggal</label><input type="date" id="d2"></div>
@@ -31,9 +31,11 @@ function render(){
 }
 async function load(){try{$('st').textContent='Memuat…';
  const q=`${API}?action=laporan&token=${encodeURIComponent(tokn())}&dari=${$('d1').value}&sampai=${$('d2').value}${$('tp').value?'&tipe='+encodeURIComponent($('tp').value):''}`;
- const d=await(await fetch(q)).json();if(d.error)throw new Error(d.error);D=d.data;
+ const kunci='riwayat&'+q.split('&').slice(2).join('&'),isi=d=>{D=d.data;
  const cur=$('pl').value,ns=[...new Set(D.map(x=>x.pel))].sort();$('pl').innerHTML='<option value="">Semua</option>'+ns.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
- $('st').textContent=d.n+' laporan'+(d.n>=500?' (menampilkan 500 terbaru, persempit rentang tanggal)':'');render();
+ $('st').textContent=d.n+' laporan'+(d.n>=500?' (menampilkan 500 terbaru, persempit rentang tanggal)':'');render();};
+ const c=await dget(kunci);if(c)isi(JSON.parse(c));
+ const t=await(await fetch(q)).text(),d=JSON.parse(t);if(d.error)throw new Error(d.error);await dput(kunci,t);isi(d);
 }catch(e){$('st').textContent=e.message||'Gagal terhubung. Periksa URL API dan deploy ulang Apps Script.'}}
 $('rw').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;const[id,status]=b.dataset.v.split('|');
  const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:tokAdm(),op:'verifikasi',data:{id,status}})})).json();

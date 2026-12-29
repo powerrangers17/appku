@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard JTM</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14232E"><script src="config.js"></script><script src="api.js"></script></head><body data-periode>
+<title>Dashboard JTM</title><link rel="stylesheet" href="style.css"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00A2E0"><script src="config.js"></script><script src="api.js"></script></head><body data-periode>
 <header><div><h1>Dashboard JTM</h1><div class="m" id="st">Memuat…</div></div><button id="rf">Muat ulang data</button></header>
 <main>
 <section class="wide"><h2>Analisis gangguan</h2><p class="m" id="g-s">Memuat…</p><div class="filters"><label>Jenis<select id="g-j"><option value="T">Trip gangguan</option><option value="P">MLS / pembangkit / transmisi</option><option value="M">Dilepas (pekerjaan/manuver)</option><option value="I">Indikasi saja</option><option value="">Semua</option></select></label><label>Dari<input type="date" id="g-a"></label><label>Sampai<input type="date" id="g-b"></label><label>ULP<select id="f-ulp"></select></label><label>Penyulang<select id="f-pyl"></select></label><label>Keypoint<select id="f-rec"></select></label><label>Relay<select id="f-relay"></select></label><label>Penyebab<select id="f-sebab"></select></label><label>Cari<input type="search" id="g-q"></label><button id="g-r">Reset filter</button></div></section>
@@ -14,7 +14,6 @@
 <section><h2>Capaian Mandorline per ULP <span class="pl"></span></h2><div id="bm"></div></section>
 <section><h2>Capaian Yantek per ULP <span class="pl"></span></h2><div id="by"></div></section>
 <section class="wide"><h2>Tren bulanan</h2><p class="m">Menampilkan semua bulan pada tahun yang dipilih (atau semua tahun). Bulan terpilih ditebalkan.</p><table id="tr"></table></section>
-<section><h2>Capaian per Mandorline (kumulatif)</h2><p class="m">Dari tab LM MANDORLINE, tidak mengikuti filter periode.</p><div id="bp"></div></section>
 <section class="wide"><h2>Section paling berisiko (kondisi saat ini)</h2><table id="rk"></table></section>
 <section class="wide"><h2>Teks laporan WhatsApp</h2><textarea id="wa" readonly></textarea><p><button id="cp">Salin teks</button></p></section>
 </main>
@@ -43,7 +42,6 @@ function render(d){
  const ks=[...new Set(Object.keys(d.bln).concat(Object.keys(d.eks||{})))].filter(k=>!p.y||k.slice(0,4)===p.y).sort(),sv=(b,i)=>Object.values(b.u).reduce((s,v)=>s+v[i],0);
  $('tr').innerHTML='<tr><th>Bulan</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Mandorline</th><th>Yantek</th></tr>'+(ks.map(k=>{const b=d.bln[k]||{u:{},g:{c:0,m:0}},e=(d.eks||{})[k]||[0,0],nm=BLN[+k.slice(5)]+' '+k.slice(0,4),h=k.slice(5)===p.m;
   return '<tr><td>'+(h?'<b>'+nm+'</b>':nm)+`</td><td>${e[0]}</td><td>${e[1]}</td><td>${pct(sv(b,1),sv(b,0))}%</td><td>${pct(sv(b,3),sv(b,2))}%</td></tr>`}).join('')||'<tr><td class="m">Belum ada data.</td></tr>');
- $('bp').innerHTML=bars(d.mdl,'t','r');
  $('rk').innerHTML='<tr><th>Skor</th><th>ULP</th><th>Penyulang</th><th>Section</th><th>Hari sejak ROW</th><th>Hari sejak Tier I</th></tr>'+d.risk.map(x=>`<tr><td><b>${x.sk}</b></td><td>${esc(x.u)}</td><td>${esc(x.p)}</td><td>${esc(x.s)}</td><td>${x.row}</td><td>${x.t1}</td></tr>`).join('');
  const W=['*Capaian Inspeksi - '+L+'*',''];
  ulp.forEach(x=>W.push(`> ${x.n}: Mandorline ${x.rM}/${x.tM} kms (${pct(x.rM,x.tM)}%), Yantek ${x.rY}/${x.tY} kms (${pct(x.rY,x.tY)}%)`));
@@ -55,4 +53,4 @@ $('cp').onclick=()=>navigator.clipboard.writeText($('wa').value).then(()=>{$('cp
 PER.cb.push(()=>render());load();
 swr('korelasi',k=>{const n=k.alerts.length,m=k.alerts.filter(a=>a.l==='merah').length;
  $('bn').innerHTML=`<div><small>PERINGATAN OTOMATIS</small><h3>${n?n+' hal perlu perhatian ('+m+' penting)':'Tidak ada peringatan saat ini'}</h3><p>${n?esc(k.alerts[0].t):'Semua indikator dalam batas aman.'}</p></div><a class="btn" href="korelasi.html">Lihat peringatan</a>`}).catch(()=>{});
-</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="gangguan.js"></script></body></html>
+</script><script src="gangguan.js"></script></body></html>

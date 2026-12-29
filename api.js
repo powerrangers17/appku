@@ -3,15 +3,24 @@ if(typeof HOME!=='undefined'&&HOME!=='index.html'&&/(^|\/)(index\.html)?$/.test(
 const tokn=()=>(typeof TOKEN_LIHAT!=='undefined'&&TOKEN_LIHAT)||localStorage.getItem('tok')||(t=>{if(t)localStorage.setItem('tok',t);return t})(prompt('Masukkan token akses'));
 const tokAdm=()=>localStorage.getItem('tok_admin')||(t=>{if(t)localStorage.setItem('tok_admin',t);return t})(prompt('Masukkan token ADMIN untuk menyimpan data'));
 const CK=a=>'c_'+(typeof DEMO!=='undefined'&&DEMO?'d_':'')+a;
-async function swr(a,cb,fresh){
-  const ck=CK(a); try{const c=JSON.parse(localStorage.getItem(ck));if(c&&!fresh)cb(c,true)}catch(e){}
-  const r=await fetch(`${API}?action=${a}&token=${encodeURIComponent(tokn())}${fresh?'&fresh=1':''}`),d=await r.json();
+const MEM={};
+async function dget(a){try{const r=await(await caches.open('jtm-data')).match('/__data/'+CK(a));return r?await r.text():null}catch(e){return MEM[a]||null}}
+async function dput(a,t){MEM[a]=t;try{await(await caches.open('jtm-data')).put('/__data/'+CK(a),new Response(t));localStorage.setItem('t_'+CK(a),Date.now())}catch(e){}}
+const umur=a=>Date.now()-(+localStorage.getItem('t_'+CK(a))||0);
+const JALAN={};
+function ambil(a,fresh){const k=a+(fresh?'!':'');return JALAN[k]||(JALAN[k]=(async()=>{
+  const t=await(await fetch(`${API}?action=${a}&token=${encodeURIComponent(tokn())}${fresh?'&fresh=1':''}`)).text(),d=JSON.parse(t);
   if(d.error){localStorage.removeItem('tok');throw new Error(d.error)}
-  try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}
-  cb(d,false);return d}
-async function quick(a){const c=localStorage.getItem(CK(a));
-  if(c){swr(a,()=>{}).catch(()=>{});return JSON.parse(c)}
-  return swr(a,()=>{})}
+  await dput(a,t);return t})().finally(()=>delete JALAN[k]))}
+// Data tersimpan tampil dulu; server hanya dihubungi bila data lebih dari 2 menit atau tombol muat ulang ditekan.
+async function swr(a,cb,fresh){
+  const c=await dget(a);let d=c&&JSON.parse(c);
+  if(d&&!fresh){cb(d,true);if(umur(a)<120000)return d}
+  try{const t=await ambil(a,fresh);if(fresh||t!==c){d=JSON.parse(t);cb(d,false)}}catch(e){if(!d||fresh)throw e}
+  return d}
+async function quick(a){const c=await dget(a);if(c){if(umur(a)>120000)ambil(a).catch(()=>{});return JSON.parse(c)}return JSON.parse(await ambil(a))}
+// Siapkan data menu lain di belakang layar agar saat diklik langsung tampil.
+addEventListener('load',()=>setTimeout(async()=>{for(const a of['all','rekap','temuan','korelasi','vendor'])if(umur(a)>600000)try{await ambil(a)}catch(e){}},1500));
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const ICON={grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
 cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -30,7 +39,6 @@ const PAGES=[['index.html','grid','Dashboard'],['lapor.html','cam','Lapor Kerja'
 const SHOW=typeof MENU!=='undefined'?PAGES.filter(p=>MENU.includes(p[0])):PAGES;
 addEventListener('DOMContentLoaded',()=>{
  const h=document.querySelector('header'),m=document.querySelector('main');if(!h||!m)return;
- const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap';document.head.appendChild(f);
  const cur=location.pathname.split('/').pop()||'index.html',n=h.querySelector('nav');if(n)n.remove();
  const acts=document.createElement('div');acts.className='acts';h.querySelectorAll(':scope>button').forEach(b=>acts.appendChild(b));
  const mk=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.className='ghost';b.onclick=fn;acts.appendChild(b)};
@@ -45,7 +53,7 @@ addEventListener('DOMContentLoaded',()=>{
  const g=new Date().getHours(),hi=g<11?'Selamat pagi':g<15?'Selamat siang':g<18?'Selamat sore':'Selamat malam';
  h.firstElementChild.insertAdjacentHTML('afterbegin','<div class="hi">'+hi+'</div>');
  const sh=document.createElement('div');sh.className='shell';
- sh.innerHTML='<aside class="side"><div class="logo">'+ic('bolt')+'<span>JTM Monitor</span></div>'+SHOW.map(p=>`<a href="${p[0]}"${p[0]===cur?' class="on" aria-current="page"':''}>${ic(p[1])}<span>${p[2]}</span></a>`).join('')+'</aside><div class="content"></div>';
+ sh.innerHTML='<div class="top"><img src="logo-danantara.png" alt="Danantara Indonesia"><nav class="side">'+SHOW.map(p=>`<a href="${p[0]}"${p[0]===cur?' class="on" aria-current="page"':''}>${ic(p[1])}<span>${p[2]}</span></a>`).join('')+'</nav><img src="logo-es.png" alt="PLN Electricity Services"></div><div class="content"></div><footer>Dibuat oleh OJT PLN Electricity Services</footer>';
  document.body.prepend(sh);sh.querySelector('.content').append(h,m);
  if((typeof DEMO!=='undefined'&&DEMO)||(typeof LABEL_DEMO!=='undefined'&&LABEL_DEMO)){const d=document.createElement('div');d.className='demo';d.textContent='DATA CONTOH (FIKTIF) - bukan data operasional';sh.querySelector('.content').prepend(d)}
  document.querySelectorAll('section').forEach(s=>{if(s.querySelector('#map,textarea,.f,form'))s.classList.add('nosc')});

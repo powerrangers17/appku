@@ -76,3 +76,22 @@ section,.tile{background:#fff;border:1px solid var(--line);border-radius:13px;bo
 .trend div{flex:1;min-width:26px;text-align:center;font-size:11px}.trend i{display:block;background:linear-gradient(#46b9c6,#087bbf);border-radius:6px 6px 0 0}.trend small{display:block}
 #b-pyl .bar i,#b-sebab .bar i,#b-rec .bar i,#b-relay .bar i{background:linear-gradient(90deg,#46b9c6,#087bbf)}
 .scroll{overflow:auto;max-height:460px}.pill{padding:3px 9px;border-radius:20px;background:#e7f3fe}.p2{background:#fff1d6}.p3{background:#ffe0e4}
+
+/* Tema Electricity Services */
+:root{--ink:#12303f;--teal:#0086c3;--teal2:#005b73;--bl:#00a2e0}
+body{background:#f4f8fb}
+.shell{display:block;max-width:none}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:#fff;box-shadow:0 2px 12px #0b3a5514}
+.top img{height:42px;width:auto}
+.side{flex-direction:row;background:none;border:0;padding:0;gap:4px;overflow-x:auto;min-width:0}
+.side a{padding:9px 12px;border-radius:0;border-bottom:3px solid transparent;white-space:nowrap;color:var(--ink)}
+.side a.on{background:none;color:#0086c3;border-bottom-color:#00a2e0}
+.content{max-width:1320px;margin:auto}
+header{background:linear-gradient(115deg,#005b73,#0086c3 60%,#00a2e0);border-bottom:5px solid #fbec00}
+.tile{border-top-color:#00a2e0}
+button{background:#0086c3;box-shadow:none}.ghost{background:#fff;color:#005b73}
+footer{text-align:center;padding:18px;color:var(--mut);font-size:.8rem}
+button.pill{color:#12303f;background:#e7f3fe}button.pill.p3{background:#ffe0e4}button.pill.p2{background:#fff1d6}
+dialog{width:min(560px,94vw);max-height:88vh;border:0;border-radius:16px;padding:22px;color:var(--ink)}dialog::backdrop{background:#0b253a99}dialog label{margin:8px 0}
+@media(max-width:860px){body{padding:0}.top{flex-wrap:wrap;padding:8px 12px}.top img{height:28px}.side{order:3;width:100%}}
+@media print{.top,footer{display:none}}
