@@ -1,0 +1,9 @@
+// Efek gerak: muncul saat digulir, angka berhitung, dan pop-up
+(()=>{const diam=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!diam){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}),{threshold:.05});
+ document.querySelectorAll('main>section,main>.kpis').forEach(s=>{s.classList.add('rv');o.observe(s)});
+ document.querySelectorAll('[data-n]').forEach(b=>{const akhir=b.textContent,n=+b.dataset.n,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1200);b.textContent=p<1?Math.round(n*p).toLocaleString('id-ID'):akhir;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+addEventListener('click',e=>{const t=e.target.closest('[data-pop]');if(!t)return;const[j,k]=t.dataset.pop.split('|'),img=t.querySelector('img');
+ const d=document.createElement('dialog');d.className='pop';if(img)d.appendChild(img.cloneNode());
+ d.insertAdjacentHTML('beforeend','<h2></h2><p></p><form method="dialog"><button>Tutup</button></form>');d.querySelector('h2').textContent=j;d.querySelector('p').textContent=k;
+ d.onclose=()=>d.remove();d.onclick=x=>{if(x.target===d)d.close()};document.body.appendChild(d);d.showModal()})})();

@@ -95,3 +95,27 @@ button.pill{color:#12303f;background:#e7f3fe}button.pill.p3{background:#ffe0e4}b
 dialog{width:min(560px,94vw);max-height:88vh;border:0;border-radius:16px;padding:22px;color:var(--ink)}dialog::backdrop{background:#0b253a99}dialog label{margin:8px 0}
 @media(max-width:860px){body{padding:0}.top{flex-wrap:wrap;padding:8px 12px}.top img{height:28px}.side{order:3;width:100%}}
 @media print{.top,footer{display:none}}
+
+/* Latar, kaca, dan gerak */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%230086c3' stroke-opacity='.11'%3E%3Cpath d='M0 40h50l20 20h90M30 160v-50l25-25h45V0'/%3E%3Ccircle cx='70' cy='60' r='3'/%3E%3Ccircle cx='100' cy='85' r='3'/%3E%3C/svg%3E"),radial-gradient(700px 500px at 0 10%,#9fdcf5,transparent 70%),radial-gradient(700px 500px at 100% 60%,#fff3a0,transparent 70%),linear-gradient(#e3f3fb,#f4f8fb);background-attachment:fixed}
+section,.tile{background:#ffffffe0;box-shadow:0 14px 34px #00476b1f;border-color:#fff}
+header{position:relative;overflow:hidden;min-height:150px;align-items:center;background:linear-gradient(115deg,#003d52,#0078b4 55%,#00a9e8,#005b73);background-size:250% 100%;box-shadow:0 18px 36px #005b7340;margin-bottom:20px}
+header #st{color:#d8f2ff!important}header h1{font-size:2.1rem}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#ffffff2e 50%,transparent 58%);transform:translateX(-100%)}
+.tile,button,.srv,.dir{transition:transform .2s,box-shadow .2s}
+.tile:hover,.srv:hover,.dir:hover{transform:translateY(-6px);box-shadow:0 18px 34px #00476b30}button:active{transform:scale(.95)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.dir,.srv{background:#fff;color:var(--ink);border:1px solid #dcebf4;border-radius:14px}
+.dir{display:flex;flex-direction:column;padding:0 0 14px;overflow:hidden;text-align:center}.dir img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;background:#eef4f8}.dir b{margin:10px 8px 2px}.dir small{color:var(--mut);padding:0 8px}
+.srv{padding:22px 14px;border-top:4px solid #00a2e0;font-weight:600}
+.pop{text-align:center;width:min(380px,92vw)}.pop img{width:100%;border-radius:12px}
+@media(prefers-reduced-motion:no-preference){
+ header{animation:alir 12s ease infinite alternate}header::after{animation:kilat 5s ease-in-out infinite}
+ .rv{opacity:0;transform:translateY(34px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+ dialog[open]{animation:muncul .3s ease-out}
+ .bar i,.trend i{animation:isi .9s ease-out both;transform-origin:left}.trend i{animation-name:naik;transform-origin:bottom}}
+@keyframes alir{to{background-position:100% 0}}
+@keyframes kilat{60%,100%{transform:translateX(100%)}}
+@keyframes muncul{from{opacity:0;transform:scale(.85) translateY(20px)}}
+@keyframes isi{from{transform:scaleX(0)}}@keyframes naik{from{transform:scaleY(0)}}
+@media print{.rv{opacity:1;transform:none}}
