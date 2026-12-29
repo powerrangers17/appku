@@ -6,4 +6,8 @@ if(!diam){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersectin
 addEventListener('click',e=>{const t=e.target.closest('[data-pop]');if(!t)return;const[j,k]=t.dataset.pop.split('|'),img=t.querySelector('img');
  const d=document.createElement('dialog');d.className='pop';if(img)d.appendChild(img.cloneNode());
  d.insertAdjacentHTML('beforeend','<h2></h2><p></p><form method="dialog"><button>Tutup</button></form>');d.querySelector('h2').textContent=j;d.querySelector('p').textContent=k;
+ if(img){const L=[...document.querySelectorAll('.dir')];let i=L.indexOf(t);
+  const isi=n=>{i=(n+L.length)%L.length;const[a,b]=L[i].dataset.pop.split('|'),g=d.querySelector('img');g.src=L[i].querySelector('img').src;g.alt=a;d.querySelector('h2').textContent=a;d.querySelector('p').textContent=b};
+  const nav=document.createElement('div');nav.className='geser';[['Sebelumnya',-1],['Berikutnya',1]].forEach(([x,s])=>{const k=document.createElement('button');k.textContent=x;k.className='ghost';k.onclick=()=>isi(i+s);nav.appendChild(k)});d.appendChild(nav);
+  d.onkeydown=x=>{if(x.key==='ArrowLeft')isi(i-1);if(x.key==='ArrowRight')isi(i+1)}}
  d.onclose=()=>d.remove();d.onclick=x=>{if(x.target===d)d.close()};document.body.appendChild(d);d.showModal()})})();

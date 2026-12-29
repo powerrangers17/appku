@@ -119,3 +119,10 @@ header::after{content:"";position:absolute;inset:0;pointer-events:none;backgroun
 @keyframes muncul{from{opacity:0;transform:scale(.85) translateY(20px)}}
 @keyframes isi{from{transform:scaleX(0)}}@keyframes naik{from{transform:scaleY(0)}}
 @media print{.rv{opacity:1;transform:none}}
+
+/* Kartu direksi seperti situs resmi */
+.dir{position:relative}.dir img{transition:transform .5s}.dir:hover img,.dir:focus-visible img{transform:scale(1.07)}
+.dir::after{content:"Lihat Profil";position:absolute;left:0;right:0;top:0;aspect-ratio:4/5;display:grid;place-items:center;background:#005b73b3;color:#fff;font-weight:600;opacity:0;transition:opacity .3s}
+.dir:hover::after,.dir:focus-visible::after{opacity:1}
+.geser{display:flex;justify-content:center;gap:8px;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.rv.in .dir{animation:muncul .5s backwards}.dir:nth-child(2){animation-delay:.08s!important}.dir:nth-child(3){animation-delay:.16s!important}.dir:nth-child(4){animation-delay:.24s!important}.dir:nth-child(5){animation-delay:.32s!important}.dir:nth-child(6){animation-delay:.4s!important}.dir:nth-child(7){animation-delay:.48s!important}}
