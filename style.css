@@ -142,3 +142,19 @@ header::after{content:"";position:absolute;inset:0;pointer-events:none;backgroun
 [data-theme="dark"] .side a.on{color:#46c0ee}
 [data-theme="dark"] tr:nth-child(even) td{background:#ffffff08}
 [data-theme="dark"] dialog{color:var(--ink)}
+
+/* Baris selalu terisi penuh */
+main{display:flex;flex-wrap:wrap}main>*{flex:1 1 320px;margin-top:0;margin-bottom:0}main>.wide{flex-basis:100%}
+.kpis{display:flex;flex-wrap:wrap}.kpis>.tile{flex:1 1 190px}
+.filters>label{flex:1 1 150px}.filters :is(select,input){max-width:none;width:100%}
+.grid:has(.srv){grid-template-columns:repeat(4,1fr)}
+.grid:has(.dir){grid-template-columns:repeat(10,1fr)}.dir{grid-column:span 2}
+.dir:nth-child(-n+2){grid-column:span 5;flex-direction:row;align-items:center;padding:0;text-align:left}
+.dir:nth-child(-n+2) img{width:40%;flex:none}.dir:nth-child(-n+2)::after{right:auto;width:40%}
+.dir:nth-child(-n+2) b{margin:0 16px;font-size:1.2rem;position:absolute;left:40%;bottom:52%}
+.dir:nth-child(-n+2) small{position:absolute;left:40%;top:52%;padding:0 16px;font-size:.9rem}
+@media(max-width:860px){.grid:has(.srv),.grid:has(.dir){grid-template-columns:1fr 1fr}.dir{grid-column:span 1}.dir:nth-child(-n+2),.dir:last-child{grid-column:span 2}
+ .dir:last-child:not(:nth-child(-n+2)) img{aspect-ratio:4/3;object-fit:contain}.dir:last-child::after{aspect-ratio:4/3}}
+/* Tombol pilih file seperti tombol Kirim laporan */
+input[type=file]::file-selector-button{font:inherit;font-size:.85rem;font-weight:500;padding:9px 18px;margin-right:12px;border:0;border-radius:99px;background:#0086c3;color:#fff;cursor:pointer;transition:filter .2s,transform .2s}
+input[type=file]:hover::file-selector-button{filter:brightness(1.12)}input[type=file]:active::file-selector-button{transform:scale(.95)}

@@ -9,10 +9,7 @@
 <section class="wide"><h2>Gangguan berulang per penyulang</h2><div class="scroll"><table id="g-u"></table></div></section>
 <section class="wide"><h2>Detail kejadian (maksimal 500 terbaru)</h2><div class="scroll"><table id="g-e"></table></div></section>
 <section class="wide nosc"><h2>Upload logsheet rekap gangguan</h2><p class="m">File .xlsx atau .csv. Diperiksa dulu; data lama tidak ditimpa.</p><input type="file" id="u-f" accept=".xlsx,.xls,.csv"><p id="u-s"></p><button id="u-ok" hidden>Tambahkan ke REKAP</button></section>
-<div class="kpis wide" id="kp"></div>
 <section class="banner wide" id="bn"></section>
-<section><h2>Capaian Mandorline per ULP <span class="pl"></span></h2><div id="bm"></div></section>
-<section><h2>Capaian Yantek per ULP <span class="pl"></span></h2><div id="by"></div></section>
 <section class="wide"><h2>Tren bulanan</h2><p class="m">Menampilkan semua bulan pada tahun yang dipilih (atau semua tahun). Bulan terpilih ditebalkan.</p><table id="tr"></table></section>
 <section class="wide"><h2>Section paling berisiko (kondisi saat ini)</h2><table id="rk"></table></section>
 <section class="wide"><h2>Teks laporan WhatsApp</h2><textarea id="wa" readonly></textarea><p><button id="cp">Salin teks</button></p></section>
@@ -37,8 +34,6 @@ function render(d){
  $('st').textContent='Diperbarui '+d.updated+' | Periode: '+L;
  document.querySelectorAll('.pl').forEach(e=>e.textContent='- '+L);
  const S=k=>ulp.reduce((s,x)=>s+x[k],0),T=(i,l,v,u,fg,bg)=>`<div class="tile"><div class="ico" style="background:${bg};color:${fg}">${ic(i)}</div><div><small>${l}</small><b>${v}<span>${u}</span></b></div></div>`;
- $('kp').innerHTML=T('chart','Capaian Mandorline',pct(S('rM'),S('tM')),'%','#6A55D8','#E6E1FA')+T('users','Capaian Yantek',pct(S('rY'),S('tY')),'%','#D6336C','#FBE0EA');
- $('bm').innerHTML=bars(ulp,'tM','rM');$('by').innerHTML=bars(ulp,'tY','rY');
  const ks=[...new Set(Object.keys(d.bln).concat(Object.keys(d.eks||{})))].filter(k=>!p.y||k.slice(0,4)===p.y).sort(),sv=(b,i)=>Object.values(b.u).reduce((s,v)=>s+v[i],0);
  $('tr').innerHTML='<tr><th>Bulan</th><th>Eksekusi pohon</th><th>Eksekusi lain</th><th>Mandorline</th><th>Yantek</th></tr>'+(ks.map(k=>{const b=d.bln[k]||{u:{},g:{c:0,m:0}},e=(d.eks||{})[k]||[0,0],nm=BLN[+k.slice(5)]+' '+k.slice(0,4),h=k.slice(5)===p.m;
   return '<tr><td>'+(h?'<b>'+nm+'</b>':nm)+`</td><td>${e[0]}</td><td>${e[1]}</td><td>${pct(sv(b,1),sv(b,0))}%</td><td>${pct(sv(b,3),sv(b,2))}%</td></tr>`}).join('')||'<tr><td class="m">Belum ada data.</td></tr>');
@@ -51,6 +46,6 @@ async function load(f){try{await swr('all',render,f)}catch(e){$('st').textConten
 $('rf').onclick=()=>load(true);
 $('cp').onclick=()=>navigator.clipboard.writeText($('wa').value).then(()=>{$('cp').textContent='Tersalin'});
 PER.cb.push(()=>render());load();
-swr('korelasi',k=>{const n=k.alerts.length,m=k.alerts.filter(a=>a.l==='merah').length;
+swr('korelasi',k=>{k={...k,alerts:k.alerts.filter(a=>!/GANGGUAN masih kosong/i.test(a.t))};const n=k.alerts.length,m=k.alerts.filter(a=>a.l==='merah').length;
  $('bn').innerHTML=`<div><small>PERINGATAN OTOMATIS</small><h3>${n?n+' hal perlu perhatian ('+m+' penting)':'Tidak ada peringatan saat ini'}</h3><p>${n?esc(k.alerts[0].t):'Semua indikator dalam batas aman.'}</p></div><a class="btn" href="korelasi.html">Lihat peringatan</a>`}).catch(()=>{});
 </script><script src="gangguan.js"></script></body></html>
